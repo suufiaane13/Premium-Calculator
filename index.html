@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Calculator</title>
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Configuration Tailwind personnalisée */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Effet glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Effet de lueur pour l'écran */
+        .screen-glow {
+            text-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+        }
+        
+        /* Boutons avec effet 3D */
+        .btn-3d {
+            transform: translateY(0);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15), 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .btn-3d:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2), 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-3d:active {
+            transform: translateY(1px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1), 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Bouton equals avec gradient premium */
+        .btn-equals {
+            background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-equals::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-equals:hover::before {
+            left: 100%;
+        }
+        
+        /* Animation de pulsation */
+        .pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
+            }
+        }
+        
+        /* Effet de vibration */
+        .vibrate {
+            animation: vibrate 0.1s linear;
+        }
+        
+        @keyframes vibrate {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-1px); }
+            75% { transform: translateX(1px); }
+        }
+        
+        /* Formes abstraites en arrière-plan */
+        .bg-shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.7;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .bg-shape:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(45deg, #8B5CF6, #3B82F6);
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+        
+        .bg-shape:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(45deg, #EC4899, #F59E0B);
+            top: 60%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+        
+        .bg-shape:nth-child(3) {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(45deg, #10B981, #3B82F6);
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            33% {
+                transform: translateY(-20px) rotate(120deg);
+            }
+            66% {
+                transform: translateY(10px) rotate(240deg);
+            }
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 640px) {
+            .calculator-container {
+                margin: 1rem;
+                padding: 1.5rem;
+            }
+            
+            .btn-grid {
+                gap: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center p-4 overflow-hidden relative">
+    
+    <!-- Formes abstraites en arrière-plan -->
+    <div class="bg-shape"></div>
+    <div class="bg-shape"></div>
+    <div class="bg-shape"></div>
+    
+    <!-- Container principal de la calculatrice -->
+    <div class="calculator-container glass rounded-2xl p-6 w-full max-w-sm relative z-10 pulse-glow">
+        
+        <!-- Écran d'affichage -->
+        <div class="mb-6">
+            <div class="glass rounded-xl p-4 mb-2">
+                <!-- Expression courante (petite) -->
+                <div id="expression" class="text-right text-sm text-gray-300 h-6 overflow-hidden">
+                    <!-- L'expression s'affichera ici -->
+                </div>
+                <!-- Résultat principal -->
+                <div id="display" class="text-right text-4xl font-light text-white screen-glow h-12 flex items-center justify-end overflow-hidden">
+                    0
+                </div>
+            </div>
+        </div>
+        
+        <!-- Grille des boutons -->
+        <div class="btn-grid grid grid-cols-4 gap-3">
+            
+            <!-- Première ligne: C, ⌫, %, ÷ -->
+            <button class="btn-3d bg-gradient-to-b from-red-400 to-red-500 hover:from-red-300 hover:to-red-400 text-white rounded-full h-16 text-lg font-medium transition-all duration-200" data-action="clear">
+                C
+            </button>
+            <button class="btn-3d bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-white rounded-full h-16 text-lg font-medium transition-all duration-200" data-action="delete">
+                ⌫
+            </button>
+            <button class="btn-3d bg-gradient-to-b from-gray-400 to-gray-500 hover:from-gray-300 hover:to-gray-400 text-white rounded-full h-16 text-lg font-medium transition-all duration-200" data-action="percent">
+                %
+            </button>
+            <button class="btn-3d bg-gradient-to-b from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 text-white rounded-full h-16 text-xl font-medium transition-all duration-200" data-action="operator" data-operator="÷">
+                ÷
+            </button>
+            
+            <!-- Deuxième ligne: 7, 8, 9, × -->
+            <button class="btn-3d bg-gradient-to-b from-gray-200 to-gray-300 hover:from-gray-100 hover:to-gray-200 text-gray-800 rounded-full h-16 text-xl font-medium transition-all duration-200" data-action="number" data-number="7">
+                7
+            </button>
+            <button class="btn-3d bg-gradient-to-b from-gray-200 to-gray-300 hover:from-gray-100 hover:to-gray-200 text-gray-800 rounded-full h-16 text-xl font-medium transition-all duration-200" data-action="number" data-number="8">
+                8
+            </button>
+            <button class="btn-3d bg-gradient-to-b from-gray-200 to-gray-300 hover:from-gray-100 hover:to-gray-200 text-gray-800 rounded-full h-16 text-xl font-medium transition-all duration-200" data-action="number" data-number="9">
+                9
+            </button>
+            <button class="btn-3d bg-gradient-to-b from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 text-white rounded-full h-16 text-xl font-medium transition-all duration-200" data-action="operator" data-operator="×">
+                ×
+            </button>
+            
+            <!-- Troisième ligne: 4, 5, 6, - -->
+            <button class="btn-3d bg-gradient-to-b from-gray-200 to-gray-300 hover:from-gray-100 hover:to-gray-200 text-gray-800 rounded-full h-16 text-xl font-medium transition-all duration-200" data-action="number" data-number="4">
+                4
+            </button>
+            <button class="btn-3d bg-gradient-to-b from-gray-200 to-gray-300 hover:from-gray-100 hover:to-gray-200 text-gray-800 rounded-full h-16 text-xl font-medium transition-all duration-200" data-action="number" data-number="5">
+                5
+            </button>
+            <button class="btn-3d bg-gradient-to-b from-gray-200 to-gray-300 hover:from-gray-100 hover:to-gray-200 text-gray-800 rounded-full h-16 text-xl font-medium transition-all duration-200" data-action="number" data-number="6">
+                6
+            </button>
+            <button class="btn-3d bg-gradient-to-b from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 text-white rounded-full h-16 text-xl font-medium transition-all duration-200" data-action="operator" data-operator="-">
+                -
+            </button>
+            
+            <!-- Quatrième ligne: 1, 2, 3, + -->
+            <button class="btn-3d bg-gradient-to-b from-gray-200 to-gray-300 hover:from-gray-100 hover:to-gray-200 text-gray-800 rounded-full h-16 text-xl font-medium transition-all duration-200" data-action="number" data-number="1">
+                1
+            </button>
+            <button class="btn-3d bg-gradient-to-b from-gray-200 to-gray-300 hover:from-gray-100 hover:to-gray-200 text-gray-800 rounded-full h-16 text-xl font-medium transition-all duration-200" data-action="number" data-number="2">
+                2
+            </button>
+            <button class="btn-3d bg-gradient-to-b from-gray-200 to-gray-300 hover:from-gray-100 hover:to-gray-200 text-gray-800 rounded-full h-16 text-xl font-medium transition-all duration-200" data-action="number" data-number="3">
+                3
+            </button>
+            <button class="btn-3d bg-gradient-to-b from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 text-white rounded-full h-16 text-xl font-medium transition-all duration-200" data-action="operator" data-operator="+">
+                +
+            </button>
+            
+            <!-- Cinquième ligne: 0 (double largeur), ., = -->
+            <button class="btn-3d bg-gradient-to-b from-gray-200 to-gray-300 hover:from-gray-100 hover:to-gray-200 text-gray-800 rounded-full h-16 text-xl font-medium transition-all duration-200 col-span-2" data-action="number" data-number="0">
+                0
+            </button>
+            <button class="btn-3d bg-gradient-to-b from-gray-200 to-gray-300 hover:from-gray-100 hover:to-gray-200 text-gray-800 rounded-full h-16 text-xl font-medium transition-all duration-200" data-action="decimal">
+                .
+            </button>
+            <button class="btn-3d btn-equals text-white rounded-full h-16 text-xl font-bold transition-all duration-200" data-action="equals">
+                =
+            </button>
+            
+        </div>
+        
+        <!-- Indicateur de version -->
+        <div class="text-center mt-4">
+            <span class="text-xs text-gray-400 font-light">Premium Calculator v1.0</span>
+        </div>
+        
+    </div>
+    
+    <!-- Script JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
+
